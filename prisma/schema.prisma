@@ -1,0 +1,89 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id       String    @id @default(cuid())
+  role     String    @default("CUSTOMER") // "ADMIN" or "CUSTOMER"
+  phone    String    @unique
+  name     String
+  pin      String
+  isActive Boolean   @default(true)
+  customer Customer?
+}
+
+model Customer {
+  id           String            @id @default(cuid())
+  userId       String            @unique
+  user         User              @relation(fields: [userId], references: [id])
+  businessName String
+  contactName  String
+  phone        String
+  address      String
+  isActive     Boolean           @default(true)
+  products     CustomerProduct[]
+  orders       Order[]
+}
+
+model Product {
+  id               String            @id @default(cuid())
+  name             String
+  description      String?
+  unitType         String // e.g., "unidad", "kilo"
+  isActive         Boolean           @default(true)
+  displayOrder     Int               @default(0)
+  customerProducts CustomerProduct[]
+  orderItems       OrderItem[]
+}
+
+model CustomerProduct {
+  customerId String
+  productId  String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+
+  @@id([customerId, productId])
+}
+
+model BusinessSetting {
+  id                 Int    @id @default(1)
+  nextDayCutoffTime  String @default("20:00")
+  orderDaysAvailable Int    @default(7)
+}
+
+model Order {
+  id                 String               @id @default(cuid())
+  customerId         String
+  customer           Customer             @relation(fields: [customerId], references: [id])
+  targetDeliveryDate DateTime
+  status             String               @default("CONFIRMADO") // CONFIRMADO, EN_PRODUCCION, PREPARADO, DESPACHADO, CANCELADO
+  notes              String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model OrderStatusHistory {
+  id              String   @id @default(cuid())
+  orderId         String
+  status          String
+  changedByUserId String?
+  createdAt       DateTime @default(now())
+  order           Order    @relation(fields: [orderId], references: [id])
+}

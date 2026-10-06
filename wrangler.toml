@@ -1,0 +1,9 @@
+name = "pan-pedidos"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".open-next/assets"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pan-pedidos-db"
+database_id = "533d483a-c7a5-4d50-ad4a-5f65f172d625"
